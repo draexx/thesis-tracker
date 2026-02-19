@@ -31,9 +31,17 @@ enum TipoActividad {
   COMPLETADO_HITO
 }
 
+enum IndexingStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
 model User {
   id        String   @id @default(uuid())
   email     String   @unique
+  enrollmentCode String? @unique // Código para que los estudiantes se inscriban con este asesor
   password  String
   nombre    String
   rol       Rol
@@ -60,6 +68,7 @@ model Tesis {
   porcentajeGeneral  Float       @default(0)
   plantillaIndice    Json // Estructura de capítulos
   visibilidadPublica Boolean     @default(true)
+  isTemplate         Boolean     @default(false) // Si es true, es la tesis "Maestra" del asesor
   estado             EstadoTesis @default(EN_PROGRESO)
   createdAt          DateTime    @default(now())
   updatedAt          DateTime    @updatedAt
@@ -70,6 +79,7 @@ model Tesis {
   capitulos   Capitulo[]
   hitos       Hito[]
   actividades ActividadEstudiante[]
+  documentos  Document[]
 
   @@index([estudianteId])
   @@index([asesorId])
@@ -91,6 +101,7 @@ model Capitulo {
   tesis       Tesis        @relation(fields: [tesisId], references: [id])
   comentarios Comentario[]
   hitos       Hito[]
+  documentos  Document[]
 
   @@index([tesisId])
 }
@@ -142,4 +153,37 @@ model ActividadEstudiante {
   tesis Tesis @relation(fields: [tesisId], references: [id])
 
   @@index([tesisId])
+}
+
+model Document {
+  id             String         @id @default(uuid())
+  tesisId        String
+  capituloId     String?
+  fileUrl        String
+  fileType       String         // PDF, DOCX, etc.
+  extractedText  String?        @db.Text
+  indexingStatus IndexingStatus @default(PENDING)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  // Relaciones
+  tesis      Tesis               @relation(fields: [tesisId], references: [id], onDelete: Cascade)
+  capitulo   Capitulo?           @relation(fields: [capituloId], references: [id])
+  chunks     DocumentChunk[]
+
+  @@index([tesisId])
+  @@index([capituloId])
+}
+
+model DocumentChunk {
+  id           String                 @id @default(uuid())
+  documentId   String
+  contentChunk String                 @db.Text
+  embedding    Unsupported("vector")?
+  createdAt    DateTime               @default(now())
+
+  // Relaciones
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
 }

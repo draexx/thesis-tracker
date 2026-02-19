@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
+import { prisma } from "@/lib/prisma/client"
 import { Navbar } from "@/components/layout/Navbar"
 import { AsesorDashboardClient } from "@/components/dashboard/AsesorDashboardClient"
 import { AsignarTesisDialog } from "@/components/dashboard/AsignarTesisDialog"
@@ -14,6 +15,11 @@ export default async function AsesorDashboard() {
     if (session.user.rol !== "ASESOR") {
         redirect("/estudiante")
     }
+
+    const asesorDetails = await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { enrollmentCode: true }
+    })
 
     return (
         <>
@@ -32,7 +38,15 @@ export default async function AsesorDashboard() {
                             Gestiona y supervisa el progreso de tus estudiantes
                         </p>
                     </div>
-                    <AsignarTesisDialog />
+                    <div className="flex gap-4 items-center">
+                        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 px-4 py-2 rounded-lg flex flex-col items-center">
+                            <span className="text-xs text-blue-600 dark:text-blue-300 font-medium uppercase">Código de Vinculación</span>
+                            <span className="text-lg font-mono font-bold text-blue-800 dark:text-blue-100 tracking-wider">
+                                {asesorDetails?.enrollmentCode || "NO ASIGNADO"}
+                            </span>
+                        </div>
+                        <AsignarTesisDialog />
+                    </div>
                 </div>
 
                 <AsesorDashboardClient />

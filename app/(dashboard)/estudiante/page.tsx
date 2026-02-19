@@ -6,6 +6,7 @@ import { DashboardHeader } from "@/components/dashboard/DashboardHeader"
 import { ProgresoGeneral } from "@/components/dashboard/ProgresoGeneral"
 import { AvancePorCapitulos } from "@/components/dashboard/AvancePorCapitulos"
 import { ProximosHitos } from "@/components/dashboard/ProximosHitos"
+import { EnrollmentForm } from "@/components/dashboard/estudiante/EnrollmentForm"
 
 export default async function EstudianteDashboard() {
     const session = await auth()
@@ -96,9 +97,10 @@ export default async function EstudianteDashboard() {
                     />
                     <div className="bg-white dark:bg-gray-800 shadow rounded-lg p-8 text-center">
                         <h2 className="text-2xl font-bold mb-4">No tienes una tesis asignada</h2>
-                        <p className="text-muted-foreground">
-                            Contacta a tu asesor para que te asigne una tesis.
+                        <p className="text-muted-foreground mb-6">
+                            Contacta a tu asesor para que te asigne una tesis o ingresa el código de vinculación.
                         </p>
+                        <EnrollmentForm studentId={session.user.id!} />
                     </div>
                 </div>
             </>
