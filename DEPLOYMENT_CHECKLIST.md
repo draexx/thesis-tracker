@@ -3,8 +3,8 @@
 ## Pre-Deployment
 
 ### Code Quality
-- [ ] Run `npm run lint` and fix all errors
-- [ ] Run `npm run build` locally to ensure no build errors
+- [ ] Run `pnpm lint` and fix all errors
+- [ ] Run `pnpm build` locally to ensure no build errors
 - [ ] Test all critical user flows (login, register, dashboard, ranking)
 - [ ] Verify error pages (404, 500) display correctly
 - [ ] Check responsive design on mobile, tablet, desktop
@@ -31,11 +31,13 @@
 ### Initial Configuration
 - [ ] Create new project in Vercel
 - [ ] Connect GitHub repository
-- [ ] Configure build settings:
+- [ ] Confirm that Vercel uses the commands versioned in `vercel.json`:
   - Framework Preset: Next.js
-  - Build Command: `npm run build`
+  - Node.js Version: 22.x
+  - Build Command: `pnpm build`
   - Output Directory: `.next`
-  - Install Command: `npm install`
+  - Install Command: `pnpm install --frozen-lockfile`
+- [ ] If the project has existing overrides, remove the dashboard overrides so the repository configuration takes effect
 
 ### Environment Variables in Vercel
 Add the following in Project Settings → Environment Variables:
@@ -54,11 +56,11 @@ Add the following in Project Settings → Environment Variables:
 ### Database Migration
 ```bash
 # Connect to your production database and run migrations
-npx prisma migrate deploy
+pnpm exec prisma migrate deploy
 ```
 
 - [ ] Run migrations in production
-- [ ] (Optional) Run seed if needed: `npx prisma db seed`
+- [ ] (Optional) Run seed if needed: `pnpm exec prisma db seed`
 
 ### Verification
 - [ ] Visit production URL
